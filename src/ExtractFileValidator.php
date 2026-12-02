@@ -2,7 +2,6 @@
 
 namespace Drupal\search_api_attachments;
 
-#use Symfony\Component\HttpFoundation\File\MimeType\MimeTypeGuesserInterface;
 use Symfony\Component\Mime\MimeTypeGuesserInterface;
 use Drupal\Component\Utility\Bytes;
 
@@ -58,7 +57,7 @@ class ExtractFileValidator {
       }
       $excluded_mimes = [];
       foreach ($extensions as $extension) {
-        $excluded_mimes[] = $this->mimeTypeGuesser->guess('dummy.' . $extension);
+        $excluded_mimes[] = $this->mimeTypeGuesser->guessMimeType('dummy.' . $extension);
       }
     }
     // Ensure we get an array of unique mime values because many extension can
