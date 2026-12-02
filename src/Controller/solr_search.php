@@ -35,9 +35,7 @@ class Solr_search extends ControllerBase {
         $query = $client->createSelect();
         $returned_fields = array(
             'id',
-            'itm_upload',
-            'tm_X3b_und_title',
-            'tm_X3b_und_field_description',
+            'ss_title',
             'ss_type',
             'its_uid',
             'its_taxonomy_vocabulary_3'
@@ -90,8 +88,8 @@ class Solr_search extends ControllerBase {
         $startRows = $page * 10;
 
         if($ss_upload != null){
-        $fq[] = 'tm_X3b_und_saa_upload:'.$ss_upload.'';
-        
+        $fq[] = '(tm_X3b_en_saa_upload:'.$ss_upload.' OR tm_X3b_und_saa_upload:'.$ss_upload.')'; 
+        $fq[] = 'ss_search_api_datasource:"entity:node"';
         }
         if($type != null){
         $fq[] = 'ss_type:'.$type.'';
@@ -116,7 +114,7 @@ class Solr_search extends ControllerBase {
          $allPager = ceil($report_count/10);
          foreach($result as $key => $res){
             $explodeArray = explode('/', $res['id']);
-            $title = $res['tm_X3b_und_title'][0];
+            $title = $res['ss_title'];
             if($explodeArray[1] != null){
                 $explodeNode = explode(':', $explodeArray[1]);
             }
@@ -129,7 +127,7 @@ class Solr_search extends ControllerBase {
              }
              $user = \Drupal\user\Entity\User::load($res['its_uid']);
              $resultArray[$key]['title'] = $title;
-             $resultArray[$key]['desc'] = $res['tm_X3b_und_field_description'][0];
+             $resultArray[$key]['desc'] = $node->hasField('field_description') ? $node->get('field_description')->value : '';
              $resultArray[$key]['user'] = $user->getDisplayName();
              $resultArray[$key]['type'] = $node->type->entity->label();
              $resultArray[$key]['nid'] = $nid;

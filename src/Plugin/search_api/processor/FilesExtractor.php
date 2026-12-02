@@ -190,7 +190,6 @@ class FilesExtractor extends ProcessorPluginBase implements PluginFormInterface 
    * {@inheritdoc}
    */
   public function addFieldValues(ItemInterface $item) {
-    $files = [];
     $config = $this->configFactory->get(static::CONFIGNAME);
     $extractor_plugin_id = $config->get('extraction_method');
     if ($extractor_plugin_id != '') {
@@ -200,10 +199,11 @@ class FilesExtractor extends ProcessorPluginBase implements PluginFormInterface 
       $entity = $item->getOriginalObject()->getValue();
       $is_entity_type_file = $entity->getEntityTypeId() == 'file';
       foreach ($this->getFileFieldsAndFileEntityItems() as $field_name => $label) {
+        $files = [];
         // If the parent entity is not a file, no need to parse the
         // saa static::SAA_FILE_ENTITY item.
         if (!$is_entity_type_file && $field_name == static::SAA_FILE_ENTITY) {
-          break;
+          continue;
         }
         if ($is_entity_type_file && $field_name == static::SAA_FILE_ENTITY) {
           $files[] = $entity;
@@ -442,14 +442,7 @@ class FilesExtractor extends ProcessorPluginBase implements PluginFormInterface 
   public function isFileIndexable($file, ItemInterface $item, $field_name = NULL) {
     // File should exist in disc.
 
-    if (substr($file->getMimeType(), 0, 5) == 'text/') {
-      $indexable = file_exists($file->getFileUri());
-    }
-    else {
-      $file_system = 'sites/default/files/private/';
-      $realpath = $file_system . \Drupal::service('file_system')->basename($file->getFileUri());
-      $indexable = file_exists($realpath);
-    }
+    $indexable = file_exists($file->getFileUri());
     if (!$indexable) {
       return FALSE;
     }
