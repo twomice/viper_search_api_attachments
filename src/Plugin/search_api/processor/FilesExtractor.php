@@ -286,7 +286,7 @@ class FilesExtractor extends ProcessorPluginBase implements PluginFormInterface 
 
     $current_file_type = '';
     if (substr($file->getMimeType(), 0, 5) == 'text/') {
-      return file_get_contents($file->getFileUri());
+      return $this->normalizeUtf8(file_get_contents($file->getFileUri()));
     }
     else {
       $current_file_type = 'no_text';
@@ -331,7 +331,7 @@ class FilesExtractor extends ProcessorPluginBase implements PluginFormInterface 
         $this->queueItem($entity, $file);
       }
     }
-    return $extracted_data;
+    return $this->normalizeUtf8($extracted_data);
   }
 
   /**
@@ -421,7 +421,7 @@ class FilesExtractor extends ProcessorPluginBase implements PluginFormInterface 
       return $extracted_text;
     }
     else {
-      $extracted_text = mb_strcut($extracted_text, 0, $bytes);
+      $extracted_text = mb_strcut($this->normalizeUtf8($extracted_text), 0, $bytes, 'UTF-8');
     }
     return $extracted_text;
   }
@@ -661,4 +661,19 @@ class FilesExtractor extends ProcessorPluginBase implements PluginFormInterface 
     $this->setConfiguration($form_state->getValues() + ['excluded_mimes' => $excluded_mimes_string]);
   }
 
+  /**
+   * Ensure that extracted text is valid UTF-8.
+   */
+  private function normalizeUtf8($text) {
+    if ($text === FALSE) {
+      return '';
+    }
+
+    if (!mb_check_encoding($text, 'UTF-8')) {
+      $text = mb_convert_encoding($text, 'UTF-8', 'UTF-8');
+    }
+
+    return $text;
+  }
+  
 }

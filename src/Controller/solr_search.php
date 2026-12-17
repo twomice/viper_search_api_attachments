@@ -25,17 +25,18 @@ class Solr_search extends ControllerBase {
 
     $settings = \Drupal\Core\Site\Settings::get('scms_solr_config');
 
-    $config = array(
-      'adapter' => 'Solarium\Core\Client\Adapter\Guzzle',
-      'endpoint' => array(
-        'localhost' => $settings
-      )
-    );
+    $adapter = extension_loaded('curl')
+      ? new \Solarium\Core\Client\Adapter\Curl()
+      : new \Solarium\Core\Client\Adapter\Http();
+
+    $adapter->setTimeout($settings['timeout'] ?? 5);
+
     $client = new \Solarium\Client(
-      \Drupal::httpClient(),
-      \Drupal::service('event_dispatcher'),
-      $config
+      $adapter,
+      \Drupal::service('event_dispatcher')
     );
+
+    $client->createEndpoint($settings + ['key' => 'viper_file_search'], TRUE);
     $query = $client->createSelect();
     $returned_fields = array(
       'id',
