@@ -516,11 +516,11 @@ class FilesExtractor extends ProcessorPluginBase implements PluginFormInterface 
                     }
                   }
                   catch (InvalidPluginDefinitionException $e) {
-                    watchdog_exception('search_api_attachments', $e);
+                    \Drupal\Core\Utility\Error::logException(\Drupal::logger('search_api_attachments'), $e);
                     continue;
                   }
                   catch (PluginNotFoundException $e) {
-                    watchdog_exception('search_api_attachments', $e);
+                    \Drupal\Core\Utility\Error::logException(\Drupal::logger('search_api_attachments'), $e);
                     continue;
                   }
                 }
